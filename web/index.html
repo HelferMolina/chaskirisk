@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChaskiRisk · Riesgo crediticio explicable</title>
+<meta name="description" content="Panel de riesgo explicable para el área de riesgos de cajas municipales.">
+<style>
+  :root {
+    --bg: #faf7f2; --panel: #ffffff; --ink: #2b2420; --muted: #74685f; --line: #e8e0d6;
+    --terra: #b5452c; --terra-d: #8f321e; --oro: #d99a1e;
+    --verde: #2f8a57; --amarillo: #d39b10; --rojo: #c0392b;
+    --verde-bg: #e6f4ec; --amarillo-bg: #fbf1d8; --rojo-bg: #fbe6e3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--ink); color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { font-size: 24px; font-weight: 800; letter-spacing: .5px; }
+  .logo span { color: var(--oro); }
+  header p { margin: 0; color: #d9cfc4; font-size: 14px; flex: 1; min-width: 220px; }
+  nav { display: flex; gap: 6px; }
+  nav button { background: transparent; color: #fff; border: 1px solid #5c4f46; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  nav button.activo { background: var(--terra); border-color: var(--terra); }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .kpi small { color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  h3 { font-size: 14px; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
+  .filtros input { flex: 1; min-width: 140px; width: auto; }
+  .filtros select { width: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover, tbody tr.sel { background: #f4ede4; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .VERDE { background: var(--verde-bg); color: var(--verde); }
+  .AMARILLO { background: var(--amarillo-bg); color: #9a700a; }
+  .ROJO { background: var(--rojo-bg); color: var(--rojo); }
+  .resultado-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .prob { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .decision { font-size: 18px; font-weight: 700; }
+  .barra { height: 10px; background: linear-gradient(90deg, var(--verde) 0 32%, var(--amarillo) 32% 80%, var(--rojo) 80%); border-radius: 6px; position: relative; margin: 14px 0 4px; }
+  .marca { position: absolute; top: -5px; width: 4px; height: 20px; background: var(--ink); border-radius: 2px; }
+  .escala { position: relative; height: 14px; font-size: 11px; color: var(--muted); } .escala span { position: absolute; transform: translateX(-50%); } .escala span:first-child { transform: none; } .escala span:last-child { transform: translateX(-100%); }
+  .shap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6px 10px; align-items: center; font-size: 13px; }
+  .shap .track { position: relative; height: 16px; }
+  .shap .track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .shap .bar { position: absolute; top: 2px; height: 12px; border-radius: 3px; }
+  .consejos li { margin-bottom: 8px; line-height: 1.4; }
+  .vacio { color: var(--muted); text-align: center; padding: 40px 10px; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  label { font-size: 13px; color: var(--muted); display: block; }
+  label input, label select { margin-top: 4px; color: var(--ink); }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+  .check input { width: auto; }
+  .btn { background: var(--terra); color: #fff; border: 0; padding: 11px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--terra-d); }
+  .btn.sec { background: transparent; color: var(--terra); border: 1px solid var(--terra); }
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 13px; }
+  .datos div { background: var(--bg); border-radius: 8px; padding: 8px; }
+  .datos small { color: var(--muted); display: block; }
+  .nota { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .oculto { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+  .estado { font-size: 13px; color: var(--muted); margin-left: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Chaski<span>Risk</span></div>
+  <p>Panel de riesgo crediticio explicable para cajas municipales: probabilidad de incumplimiento, motivos (SHAP) y consejos para el cliente.</p>
+  <nav>
+    <button data-vista="cartera" class="activo">Cartera</button>
+    <button data-vista="nuevo">Cliente nuevo</button>
+    <button data-vista="historial">Historial</button>
+  </nav>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <!-- CARTERA -->
+  <section id="v-cartera" class="grid">
+    <div class="card">
+      <h2>Clientes evaluados</h2>
+      <div class="filtros">
+        <input id="buscar" placeholder="Buscar por ID de cliente" inputmode="numeric">
+        <select id="filtro-semaforo">
+          <option value="">Todos</option><option value="ROJO">Rojo</option>
+          <option value="AMARILLO">Amarillo</option><option value="VERDE">Verde</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Edad</th><th>Ocupación</th><th>Riesgo</th><th>Semáforo</th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table>
+      <p class="nota" id="pie-tabla"></p>
+    </div>
+    <div class="card" id="detalle"><div class="vacio">Elige un cliente para ver su evaluación.</div></div>
+  </section>
+
+  <!-- CLIENTE NUEVO -->
+  <section id="v-nuevo" class="grid oculto">
+    <div class="card">
+      <h2>Evaluar solicitante en vivo</h2>
+      <form id="form" class="form">
+        <label>Edad (años)<input name="edad" type="number" min="18" max="80" value="35" required></label>
+        <label>Años en su empleo actual<input name="anios_empleo" type="number" min="0" max="50" step="0.5" value="4" placeholder="vacío si no tiene"></label>
+        <label>Ingreso anual<input name="ingreso_anual" type="number" min="1" value="150000" required></label>
+        <label>Monto del crédito<input name="monto_credito" type="number" min="1" value="500000" required></label>
+        <label>Cuota anual<input name="cuota_anual" type="number" min="1" value="25000" required></label>
+        <label>Precio del bien a financiar<input name="precio_bien" type="number" min="1" value="450000"></label>
+        <label>Tipo de crédito<select name="tipo_credito"><option value="Cash loans">Préstamo en cuotas</option><option value="Revolving loans">Línea revolvente</option></select></label>
+        <label>Tipo de ingreso<select name="tipo_ingreso" id="sel-ingreso"></select></label>
+        <label>Nivel educativo<select name="educacion" id="sel-educacion"></select></label>
+        <label>Estado civil<select name="estado_civil" id="sel-civil"></select></label>
+        <label>Ocupación<select name="ocupacion" id="sel-ocupacion"></select></label>
+        <label>Calificación de la región<select name="calificacion_region"><option value="1">1 · mejor</option><option value="2" selected>2 · media</option><option value="3">3 · peor</option></select></label>
+        <label>Central de riesgo 1 (0 a 1)<input name="central_1" type="number" min="0" max="1" step="0.01" placeholder="sin dato"></label>
+        <label>Central de riesgo 2 (0 a 1)<input name="central_2" type="number" min="0" max="1" step="0.01" value="0.55"></label>
+        <label>Central de riesgo 3 (0 a 1)<input name="central_3" type="number" min="0" max="1" step="0.01" value="0.50"></label>
+        <label>Años desde que renovó su DNI<input name="anios_documento" type="number" min="0" max="70" value="8"></label>
+        <label>Antigüedad del auto (años)<input name="antiguedad_auto" type="number" min="0" max="60" placeholder="sin auto"></label>
+        <label>Conocidos con atraso de 30 días<input name="conocidos_atraso_30" type="number" min="0" value="0"></label>
+        <label class="check"><input type="checkbox" name="tiene_auto"> Tiene auto propio</label>
+        <label class="check"><input type="checkbox" name="telefono_fijo"> Teléfono fijo</label>
+        <label class="check"><input type="checkbox" name="telefono_trabajo"> Teléfono del trabajo</label>
+        <label class="check"><input type="checkbox" name="correo"> Correo electrónico</label>
+      </form>
+      <p style="margin-top:16px"><button class="btn" id="btn-evaluar">Evaluar riesgo</button><span class="estado" id="estado-api"></span></p>
+      <p class="nota">Los puntajes de centrales de riesgo son valores normalizados entre 0 y 1 (más alto es mejor). Los montos van en la moneda del conjunto de entrenamiento.</p>
+    </div>
+    <div class="card" id="resultado-nuevo"><div class="vacio">Llena los datos y presiona «Evaluar riesgo».</div></div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="v-historial" class="oculto">
+    <div class="card">
+      <h2>Últimas evaluaciones en vivo</h2>
+      <table>
+        <thead><tr><th>Fecha</th><th>Edad</th><th>Ingreso</th><th>Monto</th><th>Riesgo</th><th>Semáforo</th></tr></thead>
+        <tbody id="tabla-historial"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>ChaskiRisk · demo académica · Modelo LightGBM (ROC-AUC 0.770 en prueba) entrenado con datos públicos de Home Credit · El analista toma la decisión final.</footer>
+
+<script>
+// Configuración pública: la clave publicable solo permite LEER (RLS en Supabase)
+const SUPABASE_URL = "https://zqfjwmjdojvcorwemikf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7wRpzFTWNj_Na28icdY3yg_DFKbk18Y";
+const API_URL = "https://USUARIO-chaskirisk-api.hf.space";
+
+const OPCIONES = {
+  "sel-ingreso": { Working: "Dependiente", "Commercial associate": "Comerciante / independiente", Pensioner: "Pensionista",
+    "State servant": "Servidor público", Unemployed: "Desempleado", Student: "Estudiante", Businessman: "Empresario", "Maternity leave": "Licencia de maternidad" },
+  "sel-educacion": { "Secondary / secondary special": "Secundaria / técnica", "Higher education": "Superior completa",
+    "Incomplete higher": "Superior incompleta", "Lower secondary": "Secundaria incompleta", "Academic degree": "Posgrado" },
+  "sel-civil": { Married: "Casado(a)", "Single / not married": "Soltero(a)", "Civil marriage": "Conviviente", Separated: "Separado(a)", Widow: "Viudo(a)" },
+  "sel-ocupacion": { "": "Sin especificar", Laborers: "Obrero", "Sales staff": "Ventas", "Core staff": "Personal administrativo",
+    Managers: "Gerente / jefe", Drivers: "Conductor", "High skill tech staff": "Técnico especializado", Accountants: "Contador",
+    "Medicine staff": "Salud", "Security staff": "Seguridad", "Cooking staff": "Cocina", "Cleaning staff": "Limpieza",
+    "Private service staff": "Servicio doméstico", "Low-skill Laborers": "Obrero no calificado", "Waiters/barmen staff": "Mozo / barman",
+    Secretaries: "Secretaria(o)", "Realty agents": "Agente inmobiliario", "HR staff": "Recursos humanos", "IT staff": "Tecnología" },
+};
+for (const [id, ops] of Object.entries(OPCIONES))
+  document.getElementById(id).innerHTML = Object.entries(ops).map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+const OCUP = OPCIONES["sel-ocupacion"];
+
+const $ = (id) => document.getElementById(id);
+const pct = (p) => (100 * p).toFixed(1) + " %";
+const num = (x) => x == null ? "—" : Number(x).toLocaleString("es-PE", { maximumFractionDigits: 0 });
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function sb(ruta, extra = {}) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, { headers: { apikey: SUPABASE_KEY, ...extra } });
+  if (!r.ok) throw new Error(await r.text());
+  return r;
+}
+
+// ---------- vistas
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("activo", x === b));
+  for (const v of ["cartera", "nuevo", "historial"]) $("v-" + v).classList.toggle("oculto", v !== b.dataset.vista);
+  if (b.dataset.vista === "historial") cargarHistorial();
+});
+
+// ---------- KPIs
+async function cargarKpis() {
+  const conteo = async (f) => {
+    const r = await sb(`clientes?select=sk_id_curr${f}`, { Prefer: "count=exact", Range: "0-0" });
+    return Number(r.headers.get("content-range").split("/")[1]);
+  };
+  const [total, rojo, amarillo, verde] = await Promise.all(["", "&semaforo=eq.ROJO", "&semaforo=eq.AMARILLO", "&semaforo=eq.VERDE"].map(conteo));
+  $("kpis").innerHTML = [
+    [num(total), "clientes en la cartera de prueba"],
+    [`<span style="color:var(--verde)">${num(verde)}</span>`, "verde · aprobar (riesgo < 8 %)"],
+    [`<span style="color:var(--amarillo)">${num(amarillo)}</span>`, "amarillo · revisar (8–20 %)"],
+    [`<span style="color:var(--rojo)">${num(rojo)}</span>`, "rojo · rechazar (≥ 20 %)"],
+    ["0.770", "ROC-AUC del modelo en datos nunca vistos"],
+  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`).join("");
+}
+
+// ---------- cartera
+let filas = [];
+async function cargarTabla() {
+  const id = $("buscar").value.trim(), sem = $("filtro-semaforo").value;
+  let q = "clientes?select=sk_id_curr,edad,ocupacion,probabilidad,semaforo&order=probabilidad.desc&limit=50";
+  if (/^\d+$/.test(id)) q += `&sk_id_curr=eq.${id}`;
+  if (sem) q += `&semaforo=eq.${sem}`;
+  filas = await (await sb(q)).json();
+  $("tabla").innerHTML = filas.map((f) => `<tr data-id="${f.sk_id_curr}"><td>${f.sk_id_curr}</td><td>${f.edad}</td>
+    <td>${esc(OCUP[f.ocupacion ?? ""] ?? f.ocupacion)}</td><td>${pct(f.probabilidad)}</td>
+    <td><span class="pill ${f.semaforo}">${f.semaforo}</span></td></tr>`).join("") || `<tr><td colspan="5" class="vacio">Sin resultados</td></tr>`;
+  $("pie-tabla").textContent = filas.length === 50 ? "Mostrando los 50 de mayor riesgo. Filtra o busca por ID para ver otros." : "";
+  document.querySelectorAll("#tabla tr[data-id]").forEach((tr) => tr.onclick = () => verCliente(tr.dataset.id, tr));
+}
+let espera;
+$("buscar").oninput = () => { clearTimeout(espera); espera = setTimeout(cargarTabla, 300); };
+$("filtro-semaforo").onchange = cargarTabla;
+
+async function verCliente(id, tr) {
+  document.querySelectorAll("#tabla tr").forEach((x) => x.classList.toggle("sel", x === tr));
+  const [c] = await (await sb(`clientes?sk_id_curr=eq.${id}`)).json();
+  $("detalle").innerHTML = `<h2>Cliente ${c.sk_id_curr}</h2>
+    <div class="datos">
+      <div><small>Edad</small>${c.edad} años</div>
+      <div><small>Ingreso anual</small>${num(c.ingreso_anual)}</div>
+      <div><small>Monto del crédito</small>${num(c.monto_credito)}</div>
+      <div><small>Cuota anual</small>${num(c.cuota_anual)}</div>
+      <div><small>Ocupación</small>${esc(OCUP[c.ocupacion ?? ""] ?? c.ocupacion)}</div>
+      <div><small>Tipo de ingreso</small>${esc(OPCIONES["sel-ingreso"][c.tipo_ingreso] ?? c.tipo_ingreso)}</div>
+    </div>
+    ${bloqueResultado(c)}
+    <p style="margin-top:16px"><button class="btn sec" id="btn-simular">Simular cambios con este cliente</button></p>
+    <p class="nota">Resultado real del préstamo en los datos: ${c.incumplio_real ? "incumplió" : "pagó"} (dato histórico, el modelo no lo vio).</p>`;
+  $("btn-simular").onclick = () => simular(c.datos);
+}
+
+// ---------- resultado (compartido por cartera y cliente nuevo)
+function bloqueResultado(r) {
+  const max = Math.max(...r.top_variables.map((v) => Math.abs(v.shap)), 0.01);
+  const barras = r.top_variables.map((v) => {
+    const w = 50 * Math.abs(v.shap) / max, sube = v.shap > 0;
+    return `<div>${esc(v.nombre)}</div><div class="track" title="${sube ? "Sube" : "Baja"} el riesgo (${v.shap.toFixed(3)})">
+      <div class="bar" style="${sube ? `left:50%` : `left:${50 - w}%`};width:${w}%;background:${sube ? "var(--rojo)" : "var(--verde)"}"></div></div>`;
+  }).join("");
+  const consejos = r.consejos.length ? `<ul class="consejos">${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`
+    : `<p class="nota">Ningún factor accionable sube el riesgo de este cliente.</p>`;
+  return `<div class="resultado-top">
+      <div><div class="prob">${pct(r.probabilidad)}</div><small style="color:var(--muted)">probabilidad de incumplimiento</small></div>
+      <div><span class="pill ${r.semaforo}" style="font-size:14px">${r.semaforo}</span><div class="decision">${esc(r.decision)}</div></div>
+    </div>
+    <div class="barra"><div class="marca" style="left:calc(${Math.min(r.probabilidad / 0.25, 1) * 100}% - 2px)"></div></div>
+    <div class="escala"><span style="left:0">0 %</span><span style="left:32%">8 %</span><span style="left:80%">20 %</span><span style="left:100%">25 %+</span></div>
+    <h3>Por qué: las 5 variables que más pesaron</h3>
+    <div class="shap">${barras}</div>
+    <p class="nota">Rojo: sube el riesgo · Verde: lo baja (valores SHAP del modelo).</p>
+    <h3>Consejos para el cliente</h3>${consejos}`;
+}
+
+// ---------- cliente nuevo
+function leerFormulario() {
+  const d = {};
+  for (const el of $("form").elements) {
+    if (!el.name) continue;
+    if (el.type === "checkbox") d[el.name] = el.checked;
+    else if (el.value === "") d[el.name] = null;
+    else if (el.type === "number" || el.name === "calificacion_region") d[el.name] = Number(el.value);
+    else d[el.name] = el.value;
+  }
+  if (!d.tiene_auto) d.antiguedad_auto = null;
+  return d;
+}
+
+$("btn-evaluar").onclick = async () => {
+  if (!$("form").reportValidity()) return;
+  $("estado-api").textContent = "Evaluando… (la primera consulta puede tardar si el servidor estaba dormido)";
+  try {
+    const r = await fetch(`${API_URL}/evaluar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(leerFormulario()) });
+    if (!r.ok) throw new Error(await r.text());
+    const res = await r.json();
+    $("resultado-nuevo").innerHTML = `<h2>Resultado</h2>${bloqueResultado(res)}`;
+    $("estado-api").textContent = res.guardado ? "Guardado en el historial." : "";
+  } catch (e) {
+    $("estado-api").textContent = "No se pudo conectar con la API: " + e.message.slice(0, 120);
+  }
+};
+
+// Pasa los datos de un cliente de la cartera al formulario para probar escenarios ("¿y si pide menos monto?")
+function simular(d) {
+  const f = $("form").elements, poner = (n, v) => { if (f[n]) f[n].value = v ?? ""; };
+  poner("edad", Math.floor(-d.DAYS_BIRTH / 365));
+  poner("anios_empleo", d.DAYS_EMPLOYED === 365243 || d.DAYS_EMPLOYED == null ? "" : (-d.DAYS_EMPLOYED / 365).toFixed(1));
+  poner("ingreso_anual", d.AMT_INCOME_TOTAL); poner("monto_credito", d.AMT_CREDIT);
+  poner("cuota_anual", d.AMT_ANNUITY); poner("precio_bien", d.AMT_GOODS_PRICE);
+  poner("tipo_credito", d.NAME_CONTRACT_TYPE); poner("tipo_ingreso", d.NAME_INCOME_TYPE);
+  poner("educacion", d.NAME_EDUCATION_TYPE); poner("estado_civil", d.NAME_FAMILY_STATUS ?? "Married");
+  poner("ocupacion", d.OCCUPATION_TYPE ?? ""); poner("calificacion_region", d.REGION_RATING_CLIENT_W_CITY);
+  poner("central_1", d.EXT_SOURCE_1?.toFixed(3)); poner("central_2", d.EXT_SOURCE_2?.toFixed(3)); poner("central_3", d.EXT_SOURCE_3?.toFixed(3));
+  poner("anios_documento", (-d.DAYS_ID_PUBLISH / 365).toFixed(1)); poner("antiguedad_auto", d.OWN_CAR_AGE);
+  poner("conocidos_atraso_30", d.DEF_30_CNT_SOCIAL_CIRCLE ?? 0);
+  f.tiene_auto.checked = d.FLAG_OWN_CAR === "Y"; f.telefono_fijo.checked = !!d.FLAG_PHONE;
+  f.telefono_trabajo.checked = !!d.FLAG_WORK_PHONE; f.correo.checked = !!d.FLAG_EMAIL;
+  document.querySelector('nav button[data-vista="nuevo"]').click();
+}
+
+// ---------- historial
+async function cargarHistorial() {
+  const h = await (await sb("evaluaciones?select=creado,datos,probabilidad,semaforo&order=creado.desc&limit=30")).json();
+  $("tabla-historial").innerHTML = h.map((e) => `<tr><td>${new Date(e.creado).toLocaleString("es-PE")}</td><td>${e.datos.edad}</td>
+    <td>${num(e.datos.ingreso_anual)}</td><td>${num(e.datos.monto_credito)}</td><td>${pct(e.probabilidad)}</td>
+    <td><span class="pill ${e.semaforo}">${e.semaforo}</span></td></tr>`).join("") || `<tr><td colspan="6" class="vacio">Aún no hay evaluaciones en vivo.</td></tr>`;
+}
+
+cargarKpis(); cargarTabla();
+</script>
+</body>
+</html>

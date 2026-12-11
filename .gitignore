@@ -1,0 +1,5 @@
+﻿muestra_clientes.json
+entrenar.log
+__pycache__/
+*.pyc
+.env
