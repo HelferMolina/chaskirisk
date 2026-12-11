@@ -4,6 +4,8 @@ Panel de riesgo crediticio explicable para el área de riesgos de cajas municipa
 Como el *chaski* inca, lleva la señal a tiempo: probabilidad de incumplimiento, los motivos (SHAP)
 y consejos concretos para que el cliente mejore.
 
+**Demo:** https://chaskirisk.pages.dev · **API:** https://chaskirisk-api.onrender.com (`/docs`)
+
 ## Arquitectura (todo en planes gratuitos)
 
 | Pieza | Dónde | Qué hace |
