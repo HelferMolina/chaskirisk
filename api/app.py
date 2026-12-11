@@ -18,7 +18,7 @@ from modelo import evaluar
 
 BUNDLE = joblib.load(Path(__file__).parent / "chaskirisk_modelo.joblib")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_SECRET_KEY")  # secreto del Space, nunca en el repo
+SUPABASE_KEY = os.environ.get("SUPABASE_SECRET_KEY")  # variable de entorno en Render, nunca en el repo
 
 app = FastAPI(title="ChaskiRisk API", version=BUNDLE["version"])
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])

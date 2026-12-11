@@ -10,7 +10,7 @@ y consejos concretos para que el cliente mejore.
 |---|---|---|
 | `entrenar.py` | laptop, una vez | Reentrena el modelo final EXP-0069 (LightGBM, ROC-AUC 0.7701 en test), lo guarda y evalúa 5.000 clientes de prueba |
 | Supabase | nube | Tablas `clientes` (muestra evaluada) y `evaluaciones` (historial en vivo), con RLS de solo lectura para la web |
-| `api/` | Hugging Face Spaces (Docker) | FastAPI que evalúa a un solicitante nuevo en vivo y guarda la evaluación |
+| `api/` | Render, plan gratis (Docker) | FastAPI que evalúa a un solicitante nuevo en vivo y guarda la evaluación |
 | `web/` | Cloudflare Pages | Página estática: cartera, cliente nuevo e historial |
 
 ## Semáforo
