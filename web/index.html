@@ -7,84 +7,122 @@
 <meta name="description" content="Panel de riesgo explicable para el área de riesgos de cajas municipales.">
 <style>
   :root {
-    --bg: #faf7f2; --panel: #ffffff; --ink: #2b2420; --muted: #74685f; --line: #e8e0d6;
-    --terra: #b5452c; --terra-d: #8f321e; --oro: #d99a1e;
-    --verde: #2f8a57; --amarillo: #d39b10; --rojo: #c0392b;
-    --verde-bg: #e6f4ec; --amarillo-bg: #fbf1d8; --rojo-bg: #fbe6e3;
+    --bg: #000; --panel: #0d0d0f; --panel-2: #16161a; --ink: #f5f5f7; --muted: #8e8e98; --line: #232329;
+    --g1: #4285f4; --g2: #9b72cb; --g3: #d96570;
+    --gem: linear-gradient(90deg, var(--g1), var(--g2) 55%, var(--g3));
+    --verde: #34d399; --amarillo: #fbbf24; --rojo: #f87171;
+    --verde-bg: rgba(52,211,153,.12); --amarillo-bg: rgba(251,191,36,.12); --rojo-bg: rgba(248,113,113,.12);
+    --hover: #1b1b21;
+  }
+  :root.claro {
+    --bg: #fafafa; --panel: #ffffff; --panel-2: #f3f3f5; --ink: #0b0b0c; --muted: #6b6b75; --line: #e6e6ea;
+    --verde: #059669; --amarillo: #b45309; --rojo: #dc2626; --hover: #f3f3f5;
+    --verde-bg: #e7f7f0; --amarillo-bg: #fdf3e1; --rojo-bg: #fdecec;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  header { background: var(--ink); color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .logo { font-size: 24px; font-weight: 800; letter-spacing: .5px; }
-  .logo span { color: var(--oro); }
-  header p { margin: 0; color: #d9cfc4; font-size: 14px; flex: 1; min-width: 220px; }
-  nav { display: flex; gap: 6px; }
-  nav button { background: transparent; color: #fff; border: 1px solid #5c4f46; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-  nav button.activo { background: var(--terra); border-color: var(--terra); }
-  main { max-width: 1200px; margin: 0 auto; padding: 24px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-  .kpi b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  body { margin: 0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--g2); }
+  .logo { font-size: 21px; font-weight: 700; letter-spacing: -.4px; }
+  .logo span, .gem-text { background: var(--gem); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lema { color: var(--muted); font-size: 13px; flex: 1; min-width: 220px; }
+  nav { display: flex; gap: 4px; background: var(--panel-2); border: 1px solid var(--line); padding: 4px; border-radius: 999px; }
+  nav button { background: transparent; color: var(--muted); border: 0; padding: 7px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
+  nav button.activo { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .tema { background: transparent; border: 1px solid var(--line); color: var(--ink); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+  .hero { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; }
+  .hero h1 { font-size: 34px; font-weight: 700; letter-spacing: -1px; margin: 0; }
+  .hero p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; position: relative; overflow: hidden; }
+  .kpi b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
   .kpi small { color: var(--muted); font-size: 13px; }
-  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; align-items: start; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-  h2 { font-size: 17px; margin: 0 0 12px; }
-  h3 { font-size: 14px; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .kpi.destacado { background: var(--panel-2); }
+  .kpi.destacado::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gem); }
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 26px; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0 0 14px; letter-spacing: -.2px; }
+  h3 { font-size: 12px; margin: 22px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
   .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
+  input, select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); color: var(--ink); width: 100%; outline: none; }
+  input:focus, select:focus { border-color: var(--g2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g2) 25%, transparent); }
   .filtros input { flex: 1; min-width: 140px; width: auto; }
   .filtros select { width: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  td { padding: 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-  tbody tr { cursor: pointer; }
-  tbody tr:hover, tbody tr.sel { background: #f4ede4; }
-  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; transition: background .15s; }
+  tbody tr:hover, tbody tr.sel { background: var(--hover); }
+  tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--g2); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
   .VERDE { background: var(--verde-bg); color: var(--verde); }
-  .AMARILLO { background: var(--amarillo-bg); color: #9a700a; }
+  .AMARILLO { background: var(--amarillo-bg); color: var(--amarillo); }
   .ROJO { background: var(--rojo-bg); color: var(--rojo); }
-  .resultado-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .prob { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-  .decision { font-size: 18px; font-weight: 700; }
-  .barra { height: 10px; background: linear-gradient(90deg, var(--verde) 0 32%, var(--amarillo) 32% 80%, var(--rojo) 80%); border-radius: 6px; position: relative; margin: 14px 0 4px; }
-  .marca { position: absolute; top: -5px; width: 4px; height: 20px; background: var(--ink); border-radius: 2px; }
-  .escala { position: relative; height: 14px; font-size: 11px; color: var(--muted); } .escala span { position: absolute; transform: translateX(-50%); } .escala span:first-child { transform: none; } .escala span:last-child { transform: translateX(-100%); }
-  .shap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6px 10px; align-items: center; font-size: 13px; }
-  .shap .track { position: relative; height: 16px; }
+  .resultado-top { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-top: 18px; }
+  .prob { font-size: 56px; font-weight: 700; letter-spacing: -2px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .decision { font-size: 18px; font-weight: 600; margin-top: 6px; }
+  .barra { height: 8px; background: linear-gradient(90deg, var(--verde) 0 32%, var(--amarillo) 32% 80%, var(--rojo) 80%); border-radius: 6px; position: relative; margin: 18px 0 6px; opacity: .9; }
+  .marca-p { position: absolute; top: -6px; width: 4px; height: 20px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 3px var(--panel); }
+  .escala { position: relative; height: 14px; font-size: 11px; color: var(--muted); }
+  .escala span { position: absolute; transform: translateX(-50%); } .escala span:first-child { transform: none; } .escala span:last-child { transform: translateX(-100%); }
+  .shap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px 12px; align-items: center; font-size: 13px; }
+  .shap .track { position: relative; height: 18px; }
   .shap .track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
-  .shap .bar { position: absolute; top: 2px; height: 12px; border-radius: 3px; }
-  .consejos li { margin-bottom: 8px; line-height: 1.4; }
-  .vacio { color: var(--muted); text-align: center; padding: 40px 10px; }
-  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-  label { font-size: 13px; color: var(--muted); display: block; }
-  label input, label select { margin-top: 4px; color: var(--ink); }
+  .shap .bar { position: absolute; top: 3px; height: 12px; border-radius: 6px; }
+  .agente { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; }
+  .agente img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--g2); }
+  .burbuja { position: relative; background: var(--panel-2); border-radius: 4px 18px 18px 18px; padding: 14px 16px; font-size: 14px; line-height: 1.55; flex: 1; }
+  .burbuja::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--gem);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+  .burbuja b.nombre { display: block; font-size: 12px; margin-bottom: 4px; }
+  .burbuja ul { margin: 8px 0 0; padding-left: 18px; }
+  .burbuja li { margin-bottom: 6px; }
+  .vacio { color: var(--muted); text-align: center; padding: 30px 10px; }
+  .bienvenida { text-align: center; padding: 18px 10px 8px; }
+  .bienvenida img { width: 190px; height: 190px; border-radius: 32px; object-fit: cover; }
+  .bienvenida h2 { margin: 16px 0 6px; font-size: 20px; }
+  .bienvenida p { color: var(--muted); margin: 0 auto; max-width: 360px; font-size: 14px; line-height: 1.5; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  label { font-size: 12px; color: var(--muted); display: block; }
+  label input, label select { margin-top: 6px; }
   .check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
-  .check input { width: auto; }
-  .btn { background: var(--terra); color: #fff; border: 0; padding: 11px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
-  .btn:hover { background: var(--terra-d); }
-  .btn.sec { background: transparent; color: var(--terra); border: 1px solid var(--terra); }
-  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 13px; }
-  .datos div { background: var(--bg); border-radius: 8px; padding: 8px; }
-  .datos small { color: var(--muted); display: block; }
+  .check input { width: auto; accent-color: var(--g2); }
+  .btn { background: var(--gem); color: #fff; border: 0; padding: 12px 22px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: filter .15s, transform .15s; }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn.sec { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.sec:hover { border-color: var(--g2); }
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 14px; }
+  .datos div { background: var(--panel-2); border-radius: 14px; padding: 10px 12px; }
+  .datos small { color: var(--muted); display: block; font-size: 12px; margin-bottom: 2px; }
   .nota { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
   .oculto { display: none; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
-  .estado { font-size: 13px; color: var(--muted); margin-left: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 28px; border-top: 1px solid var(--line); margin-top: 20px; }
+  .estado { font-size: 13px; color: var(--muted); margin-left: 12px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">Chaski<span>Risk</span></div>
-  <p>Panel de riesgo crediticio explicable para cajas municipales: probabilidad de incumplimiento, motivos (SHAP) y consejos para el cliente.</p>
+  <div class="marca"><img src="chaski-avatar.jpg" alt="Chaski, el agente de ChaskiRisk"><div class="logo">Chaski<span>Risk</span></div></div>
+  <div class="lema">Riesgo crediticio explicable para cajas municipales</div>
   <nav>
     <button data-vista="cartera" class="activo">Cartera</button>
     <button data-vista="nuevo">Cliente nuevo</button>
     <button data-vista="historial">Historial</button>
   </nav>
+  <button class="tema" id="tema" title="Cambiar tema claro / oscuro">◐</button>
 </header>
 
 <main>
+  <section class="hero">
+    <div>
+      <h1>Hola, soy <span class="gem-text">Chaski</span>.</h1>
+      <p>Tu agente de riesgo: te digo qué tan probable es que un cliente no pague, por qué, y qué puede mejorar.</p>
+    </div>
+  </section>
   <section class="kpis" id="kpis"></section>
 
   <!-- CARTERA -->
@@ -104,7 +142,7 @@
       </table>
       <p class="nota" id="pie-tabla"></p>
     </div>
-    <div class="card" id="detalle"><div class="vacio">Elige un cliente para ver su evaluación.</div></div>
+    <div class="card" id="detalle"><div class="bienvenida"><img src="chaski.jpg" alt="Chaski"><h2>Elige un cliente</h2><p>Selecciona una fila de la cartera y te explico su riesgo, los motivos y mis consejos.</p></div></div>
   </section>
 
   <!-- CLIENTE NUEVO -->
@@ -138,7 +176,7 @@
       <p style="margin-top:16px"><button class="btn" id="btn-evaluar">Evaluar riesgo</button><span class="estado" id="estado-api"></span></p>
       <p class="nota">Los puntajes de centrales de riesgo son valores normalizados entre 0 y 1 (más alto es mejor). Los montos van en la moneda del conjunto de entrenamiento.</p>
     </div>
-    <div class="card" id="resultado-nuevo"><div class="vacio">Llena los datos y presiona «Evaluar riesgo».</div></div>
+    <div class="card" id="resultado-nuevo"><div class="bienvenida"><img src="chaski.jpg" alt="Chaski"><h2>Evaluación en vivo</h2><p>Llena los datos del solicitante y presiona «Evaluar riesgo». Respondo en segundos.</p></div></div>
   </section>
 
   <!-- HISTORIAL -->
@@ -153,7 +191,7 @@
   </section>
 </main>
 
-<footer>ChaskiRisk · demo académica · Modelo LightGBM (ROC-AUC 0.770 en prueba) entrenado con datos públicos de Home Credit · El analista toma la decisión final.</footer>
+<footer>ChaskiRisk · con Chaski, tu agente de riesgo · demo académica · Modelo LightGBM (ROC-AUC 0.770 en prueba) entrenado con datos públicos de Home Credit · El analista toma la decisión final.</footer>
 
 <script>
 // Configuración pública: la clave publicable solo permite LEER (RLS en Supabase)
@@ -207,8 +245,8 @@ async function cargarKpis() {
     [`<span style="color:var(--verde)">${num(verde)}</span>`, "verde · aprobar (riesgo < 8 %)"],
     [`<span style="color:var(--amarillo)">${num(amarillo)}</span>`, "amarillo · revisar (8–20 %)"],
     [`<span style="color:var(--rojo)">${num(rojo)}</span>`, "rojo · rechazar (≥ 20 %)"],
-    ["0.770", "ROC-AUC del modelo en datos nunca vistos"],
-  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`).join("");
+    [`<span class="gem-text">0.770</span>`, "ROC-AUC en datos nunca vistos", "destacado"],
+  ].map(([b, s, c]) => `<div class="kpi ${c ?? ""}"><b>${b}</b><small>${s}</small></div>`).join("");
 }
 
 // ---------- cartera
@@ -255,18 +293,22 @@ function bloqueResultado(r) {
     return `<div>${esc(v.nombre)}</div><div class="track" title="${sube ? "Sube" : "Baja"} el riesgo (${v.shap.toFixed(3)})">
       <div class="bar" style="${sube ? `left:50%` : `left:${50 - w}%`};width:${w}%;background:${sube ? "var(--rojo)" : "var(--verde)"}"></div></div>`;
   }).join("");
-  const consejos = r.consejos.length ? `<ul class="consejos">${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`
-    : `<p class="nota">Ningún factor accionable sube el riesgo de este cliente.</p>`;
+  const principal = r.top_variables.find((v) => v.shap > 0);
+  const tono = { VERDE: "Se ve un perfil sólido.", AMARILLO: "Conviene revisarlo con calma.", ROJO: "Ojo, el riesgo es alto." }[r.semaforo];
+  const mensaje = `${tono} De cada 100 clientes como este, cerca de ${Math.round(100 * r.probabilidad)} no pagarían.`
+    + (principal ? ` Lo que más le resta es <b>${esc(principal.nombre.toLowerCase())}</b>.` : "");
+  const consejos = r.consejos.length ? `Mis consejos para el cliente:<ul>${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`
+    : "No veo nada accionable que le reste puntos. ¡Bien!";
   return `<div class="resultado-top">
       <div><div class="prob">${pct(r.probabilidad)}</div><small style="color:var(--muted)">probabilidad de incumplimiento</small></div>
       <div><span class="pill ${r.semaforo}" style="font-size:14px">${r.semaforo}</span><div class="decision">${esc(r.decision)}</div></div>
     </div>
-    <div class="barra"><div class="marca" style="left:calc(${Math.min(r.probabilidad / 0.25, 1) * 100}% - 2px)"></div></div>
+    <div class="barra"><div class="marca-p" style="left:calc(${Math.min(r.probabilidad / 0.25, 1) * 100}% - 2px)"></div></div>
     <div class="escala"><span style="left:0">0 %</span><span style="left:32%">8 %</span><span style="left:80%">20 %</span><span style="left:100%">25 %+</span></div>
     <h3>Por qué: las 5 variables que más pesaron</h3>
     <div class="shap">${barras}</div>
-    <p class="nota">Rojo: sube el riesgo · Verde: lo baja (valores SHAP del modelo).</p>
-    <h3>Consejos para el cliente</h3>${consejos}`;
+    <p class="nota">Rojo sube el riesgo · verde lo baja (valores SHAP del modelo).</p>
+    <div class="agente"><img src="chaski-avatar.jpg" alt="Chaski"><div class="burbuja"><b class="nombre gem-text">Chaski</b>${mensaje}<div style="margin-top:8px">${consejos}</div></div></div>`;
 }
 
 // ---------- cliente nuevo
@@ -322,6 +364,10 @@ async function cargarHistorial() {
     <td>${num(e.datos.ingreso_anual)}</td><td>${num(e.datos.monto_credito)}</td><td>${pct(e.probabilidad)}</td>
     <td><span class="pill ${e.semaforo}">${e.semaforo}</span></td></tr>`).join("") || `<tr><td colspan="6" class="vacio">Aún no hay evaluaciones en vivo.</td></tr>`;
 }
+
+// Tema claro / oscuro (se recuerda en este navegador)
+if (localStorage.getItem("tema") === "claro") document.documentElement.classList.add("claro");
+$("tema").onclick = () => localStorage.setItem("tema", document.documentElement.classList.toggle("claro") ? "claro" : "oscuro");
 
 cargarKpis(); cargarTabla();
 </script>
